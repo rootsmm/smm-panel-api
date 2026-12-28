@@ -41,4 +41,4 @@ Options: `new SmmApi(url, key, { timeout: 30000, retries: 2 })`.
 
 An order worker with safe states and a comparison of one call against 100 per call: [SMM panel API in Node.js](https://rootsmm.com/guides/smm-panel-api-nodejs). All actions, fields and errors: [API v2 documentation](https://rootsmm.com/guides/smm-panel-api-documentation). PHP and Python versions: [GitHub](https://github.com/rootsmm/smm-panel-api).
 
-MIT license. Made by AZET LLC, which runs [RootSMM](https://rootsmm.com).
+MIT license. Maintained by the [RootSMM](https://rootsmm.com) team.

@@ -58,4 +58,4 @@ When a panel closes an order as `Partial`, `remains` is the part that was not de
 
 Two longer scripts, comparing the prices of several providers and watching for price changes: [SMM panel API in Python](https://rootsmm.com/guides/smm-panel-api-python). Every action, field and error: [API v2 documentation](https://rootsmm.com/guides/smm-panel-api-documentation). PHP and Node.js versions and the practice server: [GitHub](https://github.com/rootsmm/smm-panel-api).
 
-MIT license. Made by AZET LLC, which runs [RootSMM](https://rootsmm.com).
+MIT license. Maintained by the [RootSMM](https://rootsmm.com) team.

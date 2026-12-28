@@ -114,4 +114,4 @@ python3 python/tests/test_client.py
 
 Does your panel answer in a different way? Open an issue with the request and the answer, without your key.
 
-MIT license. Maintained by AZET LLC, the company behind [RootSMM](https://rootsmm.com). The clients work with every panel that speaks API v2.
+MIT license. Maintained by the [RootSMM](https://rootsmm.com) team. The clients work with every panel that speaks API v2.
