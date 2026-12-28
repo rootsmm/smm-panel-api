@@ -6,7 +6,7 @@ Most SMM panels share one API format, usually called **API v2**: a single addres
 |---|---|
 | Reference of all actions and fields | below, and with more detail at [rootsmm.com](https://rootsmm.com/guides/smm-panel-api-documentation) |
 | PHP client | `composer require rootsmm/smm-api-v2` · [`php/`](php) |
-| Node.js client | `npm install smm-api-v2` · [`node/`](node) |
+| Node.js client | `npm install github:rootsmm/smm-panel-api` · [`node/`](node) |
 | Python client | `pip install smm-api-v2` · [`python/`](python) |
 | OpenAPI 3.1 description | [`openapi.json`](openapi.json) |
 | Practice server, no account needed | `https://rootsmm.com/api/test` with the key `test` · [`mock/`](mock) |

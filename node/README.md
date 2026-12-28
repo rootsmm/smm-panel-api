@@ -3,7 +3,7 @@
 Node.js client for the form-based **SMM panel API v2**, the format that most SMM panels and panel scripts share. No dependencies, Node 18 or newer, TypeScript types included.
 
 ```bash
-npm install smm-api-v2
+npm install github:rootsmm/smm-panel-api
 ```
 
 ```js
