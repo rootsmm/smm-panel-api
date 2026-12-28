@@ -1,9 +1,0 @@
-{
-  "name": "smm-api-v2",
-  "version": "0.1.1",
-  "private": true,
-  "description": "Lets npm install the Node.js client straight from GitHub: npm install github:rootsmm/smm-panel-api",
-  "main": "node/index.js",
-  "types": "node/index.d.ts",
-  "license": "MIT"
-}
