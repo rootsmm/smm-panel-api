@@ -1,0 +1,6 @@
+/node export-ignore
+/python export-ignore
+/mock export-ignore
+/.github export-ignore
+/php/tests export-ignore
+/openapi.json export-ignore

@@ -1,0 +1,12 @@
+{
+  "name": "rootsmm/smm-api-v2",
+  "description": "PHP client for the SMM panel API v2: services, orders, status, balance, refill and cancel. Never sends an order twice.",
+  "type": "library",
+  "license": "MIT",
+  "keywords": ["smm", "smm panel", "smm panel api", "smm api", "api v2", "perfect panel", "reseller", "social media marketing"],
+  "homepage": "https://rootsmm.com/guides/smm-panel-api-php",
+  "authors": [{ "name": "AZET LLC", "email": "support@rootsmm.com", "homepage": "https://rootsmm.com" }],
+  "support": { "docs": "https://rootsmm.com/guides/smm-panel-api-documentation", "issues": "https://github.com/rootsmm/smm-panel-api/issues", "source": "https://github.com/rootsmm/smm-panel-api" },
+  "require": { "php": ">=8.1", "ext-curl": "*", "ext-json": "*" },
+  "autoload": { "classmap": ["php/src/"] }
+}

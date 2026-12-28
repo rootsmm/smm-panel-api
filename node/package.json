@@ -1,0 +1,16 @@
+{
+  "name": "smm-api-v2",
+  "version": "0.1.0",
+  "description": "Node.js client for the SMM panel API v2: services, orders, status, balance, refill and cancel. No dependencies, never sends an order twice.",
+  "main": "index.js",
+  "types": "index.d.ts",
+  "files": ["index.js", "index.d.ts", "README.md", "LICENSE"],
+  "scripts": { "test": "node --test test.js" },
+  "engines": { "node": ">=18" },
+  "keywords": ["smm", "smm panel", "smm panel api", "smm api", "api v2", "perfect panel", "reseller", "social media marketing"],
+  "homepage": "https://rootsmm.com/guides/smm-panel-api-nodejs",
+  "repository": { "type": "git", "url": "git+https://github.com/rootsmm/smm-panel-api.git", "directory": "node" },
+  "bugs": "https://github.com/rootsmm/smm-panel-api/issues",
+  "author": "AZET LLC <support@rootsmm.com> (https://rootsmm.com)",
+  "license": "MIT"
+}

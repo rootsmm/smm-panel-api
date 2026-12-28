@@ -1,0 +1,594 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "SMM panel API v2",
+    "version": "2.0.0",
+    "summary": "The form-based API that most SMM panels share",
+    "description": "One POST address. Every request sends form fields with `key` and `action`. Errors usually come back with HTTP 200 and an `error` field, so check that field first. Never resend `add` after a timeout: the order may exist.\n\nTry it without an account: use the server https://rootsmm.com/api/test with the key `test`.",
+    "contact": {
+      "name": "RootSMM",
+      "url": "https://rootsmm.com/contact",
+      "email": "support@rootsmm.com"
+    },
+    "license": {
+      "name": "MIT",
+      "identifier": "MIT"
+    }
+  },
+  "externalDocs": {
+    "description": "Every action and field explained",
+    "url": "https://rootsmm.com/guides/smm-panel-api-documentation"
+  },
+  "servers": [
+    {
+      "url": "https://rootsmm.com/api/test",
+      "description": "Practice panel, key: test. Nothing is ordered"
+    },
+    {
+      "url": "https://rootsmm.com/api/v2",
+      "description": "RootSMM"
+    },
+    {
+      "url": "https://{panel}/api/v2",
+      "description": "Any other panel that speaks API v2",
+      "variables": {
+        "panel": {
+          "default": "rootsmm.com",
+          "description": "Domain of the panel"
+        }
+      }
+    }
+  ],
+  "security": [],
+  "paths": {
+    "/": {
+      "post": {
+        "operationId": "call",
+        "summary": "Send one action",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/Services"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Add"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Status"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Balance"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Refill"
+                  },
+                  {
+                    "$ref": "#/components/schemas/RefillStatus"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Cancel"
+                  }
+                ]
+              },
+              "examples": {
+                "services": {
+                  "value": {
+                    "key": "test",
+                    "action": "services"
+                  }
+                },
+                "add": {
+                  "value": {
+                    "key": "test",
+                    "action": "add",
+                    "service": 1,
+                    "link": "https://www.instagram.com/p/abc",
+                    "quantity": 1000
+                  }
+                },
+                "status": {
+                  "value": {
+                    "key": "test",
+                    "action": "status",
+                    "orders": "1,2,3"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The answer, or an object with `error`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ServiceList"
+                    },
+                    {
+                      "$ref": "#/components/schemas/OrderCreated"
+                    },
+                    {
+                      "$ref": "#/components/schemas/OrderStatus"
+                    },
+                    {
+                      "$ref": "#/components/schemas/OrderStatuses"
+                    },
+                    {
+                      "$ref": "#/components/schemas/BalanceAnswer"
+                    },
+                    {
+                      "$ref": "#/components/schemas/RefillCreated"
+                    },
+                    {
+                      "$ref": "#/components/schemas/RefillState"
+                    },
+                    {
+                      "$ref": "#/components/schemas/PerOrder"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. Wait, then retry reading calls only",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Services": {
+        "type": "object",
+        "title": "services",
+        "description": "List all services",
+        "required": [
+          "key",
+          "action"
+        ],
+        "properties": {
+          "key": {
+            "type": "string",
+            "description": "Your API key"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "services"
+            ]
+          }
+        }
+      },
+      "Add": {
+        "type": "object",
+        "title": "add",
+        "description": "Place an order. The fields depend on the `type` of the service",
+        "required": [
+          "key",
+          "action",
+          "service"
+        ],
+        "properties": {
+          "key": {
+            "type": "string",
+            "description": "Your API key"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "add"
+            ]
+          },
+          "service": {
+            "type": "integer",
+            "description": "Service ID"
+          },
+          "link": {
+            "type": "string",
+            "description": "Public link to the post, video or profile",
+            "format": "uri"
+          },
+          "quantity": {
+            "type": "integer",
+            "description": "Units to order, between min and max",
+            "minimum": 1
+          },
+          "comments": {
+            "type": "string",
+            "description": "Custom comment types: one comment per line"
+          },
+          "runs": {
+            "type": "integer",
+            "description": "Drip feed: number of runs, if the panel supports it"
+          },
+          "interval": {
+            "type": "integer",
+            "description": "Drip feed: minutes between runs"
+          },
+          "username": {
+            "type": "string",
+            "description": "Comment likes, mentions, subscriptions"
+          },
+          "usernames": {
+            "type": "string",
+            "description": "Mentions: one username per line"
+          },
+          "answer_number": {
+            "type": "string",
+            "description": "Poll: which answer to vote for"
+          }
+        }
+      },
+      "Status": {
+        "type": "object",
+        "title": "status",
+        "description": "Status of one order (`order`) or of up to 100 orders (`orders`)",
+        "required": [
+          "key",
+          "action"
+        ],
+        "properties": {
+          "key": {
+            "type": "string",
+            "description": "Your API key"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "status"
+            ]
+          },
+          "order": {
+            "type": "string",
+            "description": "Order ID"
+          },
+          "orders": {
+            "type": "string",
+            "description": "Up to 100 order IDs separated by commas"
+          }
+        }
+      },
+      "Balance": {
+        "type": "object",
+        "title": "balance",
+        "description": "Your balance",
+        "required": [
+          "key",
+          "action"
+        ],
+        "properties": {
+          "key": {
+            "type": "string",
+            "description": "Your API key"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "balance"
+            ]
+          }
+        }
+      },
+      "Refill": {
+        "type": "object",
+        "title": "refill",
+        "description": "Ask for a refill of a completed order",
+        "required": [
+          "key",
+          "action"
+        ],
+        "properties": {
+          "key": {
+            "type": "string",
+            "description": "Your API key"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "refill"
+            ]
+          },
+          "order": {
+            "type": "string",
+            "description": "Order ID"
+          },
+          "orders": {
+            "type": "string",
+            "description": "Up to 100 order IDs separated by commas"
+          }
+        }
+      },
+      "RefillStatus": {
+        "type": "object",
+        "title": "refill_status",
+        "description": "Follow a refill",
+        "required": [
+          "key",
+          "action"
+        ],
+        "properties": {
+          "key": {
+            "type": "string",
+            "description": "Your API key"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "refill_status"
+            ]
+          },
+          "refill": {
+            "type": "string",
+            "description": "Refill ID"
+          },
+          "refills": {
+            "type": "string",
+            "description": "Up to 100 refill IDs separated by commas"
+          }
+        }
+      },
+      "Cancel": {
+        "type": "object",
+        "title": "cancel",
+        "description": "Ask to cancel orders that are not finished",
+        "required": [
+          "key",
+          "action",
+          "orders"
+        ],
+        "properties": {
+          "key": {
+            "type": "string",
+            "description": "Your API key"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "cancel"
+            ]
+          },
+          "orders": {
+            "type": "string",
+            "description": "Up to 100 order IDs separated by commas"
+          }
+        }
+      },
+      "ServiceList": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "service",
+            "name",
+            "rate",
+            "min",
+            "max"
+          ],
+          "properties": {
+            "service": {
+              "type": [
+                "integer",
+                "string"
+              ]
+            },
+            "name": {
+              "type": "string",
+              "description": "Service name"
+            },
+            "type": {
+              "type": "string",
+              "description": "Default, Package, Custom Comments and others"
+            },
+            "category": {
+              "type": "string",
+              "description": "Category"
+            },
+            "rate": {
+              "type": "string",
+              "description": "Price per 1,000 units, or per package"
+            },
+            "min": {
+              "type": "string",
+              "description": "Smallest quantity"
+            },
+            "max": {
+              "type": "string",
+              "description": "Largest quantity"
+            },
+            "refill": {
+              "type": "boolean"
+            },
+            "cancel": {
+              "type": "boolean"
+            },
+            "dripfeed": {
+              "type": "boolean"
+            }
+          }
+        }
+      },
+      "OrderCreated": {
+        "type": "object",
+        "required": [
+          "order"
+        ],
+        "properties": {
+          "order": {
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Order ID. Save it at once"
+          }
+        }
+      },
+      "OrderStatus": {
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "properties": {
+          "charge": {
+            "type": "string",
+            "description": "Price of the order"
+          },
+          "start_count": {
+            "type": "string",
+            "description": "Count when the order began"
+          },
+          "status": {
+            "type": "string",
+            "description": "Current state",
+            "enum": [
+              "Pending",
+              "Processing",
+              "In progress",
+              "Completed",
+              "Partial",
+              "Canceled"
+            ]
+          },
+          "remains": {
+            "type": "string",
+            "description": "Units not delivered yet"
+          },
+          "currency": {
+            "type": "string",
+            "description": "Currency of charge"
+          }
+        }
+      },
+      "OrderStatuses": {
+        "type": "object",
+        "description": "Keyed by order ID",
+        "additionalProperties": {
+          "anyOf": [
+            {
+              "$ref": "#/components/schemas/OrderStatus"
+            },
+            {
+              "$ref": "#/components/schemas/Error"
+            }
+          ]
+        }
+      },
+      "BalanceAnswer": {
+        "type": "object",
+        "required": [
+          "balance"
+        ],
+        "properties": {
+          "balance": {
+            "type": "string",
+            "description": "Amount"
+          },
+          "currency": {
+            "type": "string",
+            "description": "Currency code"
+          }
+        }
+      },
+      "RefillCreated": {
+        "type": "object",
+        "required": [
+          "refill"
+        ],
+        "properties": {
+          "refill": {
+            "type": [
+              "integer",
+              "string"
+            ]
+          }
+        }
+      },
+      "RefillState": {
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "description": "Pending, In progress, Completed or Rejected"
+          }
+        }
+      },
+      "PerOrder": {
+        "type": "array",
+        "description": "One row per order for refill and cancel with `orders`",
+        "items": {
+          "type": "object",
+          "properties": {
+            "order": {
+              "type": "integer"
+            },
+            "refill": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "$ref": "#/components/schemas/Error"
+                }
+              ]
+            },
+            "cancel": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "$ref": "#/components/schemas/Error"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "string",
+            "description": "What went wrong",
+            "examples": [
+              "Incorrect order ID"
+            ]
+          }
+        }
+      }
+    }
+  }
+}
