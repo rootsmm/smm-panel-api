@@ -1,5 +1,5 @@
 name: release
-# a tag like v0.1.1 publishes the Python package. PyPI trusts this workflow directly, so no token is stored here.
+# a tag like v0.1.1 publishes the Python and Node.js packages. PyPI and npm trust this workflow directly, so no token is stored here.
 on: { push: { tags: ["v*"] } }
 permissions: { contents: read }
 jobs:
@@ -13,3 +13,14 @@ jobs:
       - run: pipx run build python
       - uses: pypa/gh-action-pypi-publish@release/v1
         with: { packages-dir: python/dist }
+  npm:
+    runs-on: ubuntu-latest
+    permissions: { id-token: write, contents: read }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 } # its npm is new enough (11.5.1+) to sign in as this workflow
+      - run: node --test node/test.js
+      - run: test "v$(node -p 'require("./node/package.json").version')" = "$GITHUB_REF_NAME"
+      - run: npm publish --access public
+        working-directory: node

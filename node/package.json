@@ -1,6 +1,6 @@
 {
   "name": "smm-api-v2",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Node.js client for the SMM panel API v2: services, orders, status, balance, refill and cancel. No dependencies, never sends an order twice.",
   "main": "index.js",
   "types": "index.d.ts",
