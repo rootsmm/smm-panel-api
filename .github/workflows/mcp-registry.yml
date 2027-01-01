@@ -1,0 +1,20 @@
+# lists rootsmm.com/mcp in the official MCP registry. Run it by hand after a new version in server.json
+name: mcp registry
+on: workflow_dispatch
+permissions: { contents: read, id-token: write }
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env: { V: v1.8.1, A: mcp-publisher_linux_amd64.tar.gz }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6 # v4.1.2
+      - run: |
+          set -euo pipefail
+          U="https://github.com/modelcontextprotocol/registry/releases/download/$V"
+          curl -fsSL -o "$A" "$U/$A" && curl -fsSL -o "$A.sigstore.json" "$U/$A.sigstore.json"
+          cosign verify-blob --bundle "$A.sigstore.json" --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+            --certificate-identity "https://github.com/modelcontextprotocol/registry/.github/workflows/release.yml@refs/tags/$V" "$A"
+          tar xzf "$A" mcp-publisher
+          ./mcp-publisher login github-oidc
+          ./mcp-publisher publish

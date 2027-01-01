@@ -10,6 +10,8 @@ Most SMM panels share one API format, usually called **API v2**: a single addres
 | Python client | `pip install smm-api-v2` · [`python/`](python) |
 | OpenAPI 3.1 description | [`openapi.json`](openapi.json) |
 | Practice server, no account needed | `https://rootsmm.com/api/test` with the key `test` · [`mock/`](mock) |
+| MCP server for AI assistants | `https://rootsmm.com/mcp` |
+| Order tool for AI agents | [`examples/agent_order_tool.py`](examples/agent_order_tool.py) |
 
 ## Try it in ten seconds
 
@@ -42,6 +44,24 @@ api = SmmApi("https://rootsmm.com/api/test", "test")
 order = api.add(1, "https://www.instagram.com/p/abc", quantity=1000)
 print(api.status(order)["status"])
 ```
+
+## Use it with an AI assistant
+
+`https://rootsmm.com/mcp` answers questions about wholesale prices and about this API. It only reads, is free and needs no account.
+
+```bash
+claude mcp add --transport http rootsmm https://rootsmm.com/mcp
+```
+
+To let an agent place orders, start from [`examples/agent_order_tool.py`](examples/agent_order_tool.py): it has a spending limit, refuses a second order for the same link, and shows the price before anything is sent. The reasons are in [the guide](https://rootsmm.com/guides/smm-panel-api-ai-agents).
+
+## Real prices without an account
+
+```bash
+curl -d "key=00000000000000000000000000000000&action=services" https://rootsmm.com/api/v2
+```
+
+This public key reads the service list of RootSMM and can do nothing else.
 
 ## Why use a client for something this simple
 
